@@ -39,6 +39,7 @@ MODEL_NAME = "gemini-3.5-flash"
 FALLBACK_MODELS = ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.8-flash"]
 MAX_RETRIES = 0  # no retries on the same model: an overloaded model moves straight to the next one
 TIMEOUT_SECONDS = 90  # give up on a single call after 90 seconds instead of waiting forever
+ASSISTANT_TIMEOUT_SECONDS = 30  # the app's live question box waits less per model (someone is watching)
 AI_LOG_PATH = ROOT / "ai_log.json"
 SECTOR_DRAFT_PATH = ROOT / "data" / "sector_map_ai_draft.json"
 
@@ -54,27 +55,29 @@ def has_api_key() -> bool:
 
 # Create the Gemini chat model. Temperature 0 makes answers as repeatable as possible
 # for the logged decisions; the live assistant uses a little more variety.
-def get_llm(temperature: float = 0.0, model: str = MODEL_NAME):
+def get_llm(temperature: float = 0.0, model: str = MODEL_NAME, timeout: int = TIMEOUT_SECONDS):
     from langchain_google_genai import ChatGoogleGenerativeAI
 
     return ChatGoogleGenerativeAI(
-        model=model, temperature=temperature, max_retries=MAX_RETRIES, timeout=TIMEOUT_SECONDS
+        model=model, temperature=temperature, max_retries=MAX_RETRIES, timeout=timeout
     )
 
 
-# Run prompt | Gemini | parser, moving to the next model if one is overloaded (503),
-# times out (504) or is unavailable. Returns (response, name of the model that answered). Other errors, such as
+# Run prompt | Gemini | parser, moving to the next model if one is out of quota (429),
+# overloaded (503), times out (504) or is unavailable. Returns (response, name of the model that answered). Other errors, such as
 # a bad API key, are raised straight away because another model would not fix them.
-def invoke_with_fallback(prompt, parser, values: dict, temperature: float = 0.0):
+def invoke_with_fallback(prompt, parser, values: dict, temperature: float = 0.0, timeout: int = TIMEOUT_SECONDS):
     errors = []
     for model in [MODEL_NAME] + FALLBACK_MODELS:
         print(f"Asking {model}...", flush=True)
         try:
-            chain = prompt | get_llm(temperature, model) | parser
+            chain = prompt | get_llm(temperature, model, timeout) | parser
             return chain.invoke(values), model
         except Exception as e:  # noqa: BLE001 - checked below
             msg = str(e)
-            if any(s in msg for s in ("503", "504", "UNAVAILABLE", "DEADLINE_EXCEEDED", "NOT_FOUND", "timed out")):
+            # 429 = this model's free-tier quota is used up; another model has its own quota.
+            if any(s in msg for s in ("429", "RESOURCE_EXHAUSTED", "503", "504", "UNAVAILABLE",
+                                      "DEADLINE_EXCEEDED", "NOT_FOUND", "timed out")):
                 print(f"{model} unavailable ({msg[:60]}...), trying the next model")
                 errors.append(f"{model}: {msg[:120]}")
                 continue
@@ -367,11 +370,16 @@ Question: {question}"""
     )
     try:
         answer, _ = invoke_with_fallback(
-            prompt, StrOutputParser(), {"summary": results_summary, "question": question}, temperature=0.3
+            prompt, StrOutputParser(), {"summary": results_summary, "question": question},
+            temperature=0.3, timeout=ASSISTANT_TIMEOUT_SECONDS,
         )
         return answer
-    except RuntimeError:
-        return "Gemini is overloaded right now (503 high demand on every model). Please try again in a minute."
+    except Exception as e:  # noqa: BLE001 - the app must show a message, never crash
+        msg = str(e)
+        if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+            return ("The Gemini API key has used up its free-tier quota (about 20 requests per model per day). "
+                    "Try again tomorrow, or use a key with a paid plan.")
+        return f"Gemini could not answer right now ({msg[:150]}). Please try again in a minute."
 
 
 if __name__ == "__main__":

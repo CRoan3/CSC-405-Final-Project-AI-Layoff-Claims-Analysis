@@ -1,0 +1,10 @@
+# Light theme so the charts (drawn on a light background) match the page and the
+# exported PDF prints cleanly.
+[theme]
+base = "light"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+runOnSave = true

@@ -14,3 +14,4 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+.claude/
