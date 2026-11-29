@@ -31,11 +31,14 @@ from cleaning import ROOT, clean
 
 load_dotenv(ROOT / ".env")
 
-# gemini-2.5-flash (used in the course demo) is no longer available to new API keys, and
-# gemini-3.8-flash was returning 503 "high demand" errors, so gemini-3.5-flash is used.
+# gemini-2.5-flash (used in the course demo) is no longer available to new API keys, so
+# gemini-3.5-flash is used. Gemini models sometimes return 503 "high demand" errors, so
+# if one is overloaded the next model in FALLBACK_MODELS is tried; the log records which
+# model actually answered.
 MODEL_NAME = "gemini-3.5-flash"
-MAX_RETRIES = 2  # retry a failed call at most twice instead of the library's default 6
-TIMEOUT_SECONDS = 120  # give up on a single call after 2 minutes instead of waiting forever
+FALLBACK_MODELS = ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.8-flash"]
+MAX_RETRIES = 0  # no retries on the same model: an overloaded model moves straight to the next one
+TIMEOUT_SECONDS = 90  # give up on a single call after 90 seconds instead of waiting forever
 AI_LOG_PATH = ROOT / "ai_log.json"
 SECTOR_DRAFT_PATH = ROOT / "data" / "sector_map_ai_draft.json"
 
@@ -51,12 +54,32 @@ def has_api_key() -> bool:
 
 # Create the Gemini chat model. Temperature 0 makes answers as repeatable as possible
 # for the logged decisions; the live assistant uses a little more variety.
-def get_llm(temperature: float = 0.0):
+def get_llm(temperature: float = 0.0, model: str = MODEL_NAME):
     from langchain_google_genai import ChatGoogleGenerativeAI
 
     return ChatGoogleGenerativeAI(
-        model=MODEL_NAME, temperature=temperature, max_retries=MAX_RETRIES, timeout=TIMEOUT_SECONDS
+        model=model, temperature=temperature, max_retries=MAX_RETRIES, timeout=TIMEOUT_SECONDS
     )
+
+
+# Run prompt | Gemini | parser, moving to the next model if one is overloaded (503),
+# times out (504) or is unavailable. Returns (response, name of the model that answered). Other errors, such as
+# a bad API key, are raised straight away because another model would not fix them.
+def invoke_with_fallback(prompt, parser, values: dict, temperature: float = 0.0):
+    errors = []
+    for model in [MODEL_NAME] + FALLBACK_MODELS:
+        print(f"Asking {model}...", flush=True)
+        try:
+            chain = prompt | get_llm(temperature, model) | parser
+            return chain.invoke(values), model
+        except Exception as e:  # noqa: BLE001 - checked below
+            msg = str(e)
+            if any(s in msg for s in ("503", "504", "UNAVAILABLE", "DEADLINE_EXCEEDED", "NOT_FOUND", "timed out")):
+                print(f"{model} unavailable ({msg[:60]}...), trying the next model")
+                errors.append(f"{model}: {msg[:120]}")
+                continue
+            raise
+    raise RuntimeError("Every Gemini model was unavailable. Try again later.\n" + "\n".join(errors))
 
 
 # -------------
@@ -286,14 +309,13 @@ def run_decision(decision_id: str, cuts: pd.DataFrame | None = None) -> dict:
 
     prompt = PromptTemplate.from_template(spec["template"])
     parser = JsonOutputParser() if spec["parser"] == "json" else StrOutputParser()
-    chain = prompt | get_llm() | parser
-    response = chain.invoke(values)
+    response, model_used = invoke_with_fallback(prompt, parser, values)
 
     entry = {
         "id": decision_id,
         "title": spec["title"],
         "step": spec["step"],
-        "model": MODEL_NAME,
+        "model": model_used,
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "prompt": prompt.format(**values),
         "response": response,
@@ -343,8 +365,13 @@ summary does not contain what is needed, say so rather than guessing numbers. Be
 
 Question: {question}"""
     )
-    chain = prompt | get_llm(temperature=0.3) | StrOutputParser()
-    return chain.invoke({"summary": results_summary, "question": question})
+    try:
+        answer, _ = invoke_with_fallback(
+            prompt, StrOutputParser(), {"summary": results_summary, "question": question}, temperature=0.3
+        )
+        return answer
+    except RuntimeError:
+        return "Gemini is overloaded right now (503 high demand on every model). Please try again in a minute."
 
 
 if __name__ == "__main__":
