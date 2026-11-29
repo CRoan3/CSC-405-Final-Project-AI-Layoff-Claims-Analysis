@@ -1,0 +1,581 @@
+[
+  {
+    "id": "sector_map",
+    "title": "Grouping 231 free-text sector labels",
+    "step": "Data cleaning",
+    "model": "gemini-3.5-flash",
+    "timestamp": "2026-11-29T16:56:59+00:00",
+    "prompt": "You are assisting with a data science project on the AI Layoffs Register (2023-2026), which lists 320 job cuts that employers, filings or news reports linked to AI. The label is employer_attributed: 1 if the employer itself named AI as a cause (235 cuts), 0 if only outside sources blamed AI (85 cuts). The goal is to find what distinguishes the two groups.\n\nThe Sector column is free text with 231 distinct labels across 320 cuts (count in brackets):\n- Banking (18)\n- Software (11)\n- Telecommunications (8)\n- Telecom (6)\n- Education / Software (6)\n- Big Tech / Cloud (5)\n- Cybersecurity software (3)\n- E-commerce software (3)\n- Big Tech / Cloud / Software (3)\n- Business messaging software (CPaaS) (3)\n- Big Tech / E-commerce / Cloud (3)\n- Technology services and software (3)\n- Social media (3)\n- Insurance (2)\n- Automotive (2)\n- Automotive software (2)\n- Media and entertainment (2)\n- Newspaper publishing (2)\n- Technology (enterprise software/cloud) (2)\n- Technology / Ridesharing (2)\n- Food delivery and quick commerce (2)\n- Professional services (2)\n- Freight logistics software and brokerage (2)\n- Consumer apps / AI video models (2)\n- Telecom software and IT services (2)\n- AI software for drug discovery (2)\n- Big Tech / Social / AI (2)\n- Enterprise networking / infrastructure software (2)\n- IT services / BPO (2)\n- Digital Media (2)\n- Consumer internet / social media (2)\n- IT services and consulting (2)\n- Fintech (2)\n- online grocery technology and warehouse robotics (2)\n- Logistics software (SaaS) (2)\n- Legal (2)\n- Media/Journalism (2)\n- Semiconductors (2)\n- Pharmaceuticals (2)\n- Fintech / digital payments (2)\n- Government (central civil service) (1)\n- Newspapers and media (1)\n- Payments and credit cards (1)\n- Beverage industry software (1)\n- Online personal styling (fashion e-commerce) (1)\n- Pharmaceuticals and vaccines (1)\n- Airline (1)\n- Grocery retail (1)\n- Digital banking (1)\n- Small-business management software (1)\n- Banking (wealth management) (1)\n- Analytics software and credit scoring (1)\n- Software (CRM and marketing platform) (1)\n- Business travel management (1)\n- Media (newspapers) (1)\n- Media and publishing (1)\n- Online course software (1)\n- News publishing (1)\n- Contact centres and business process outsourcing (CRM/BPO) (1)\n- Web hosting and cloud services (1)\n- Appointment booking software (beauty and wellness) (1)\n- Local newspapers (1)\n- Banking (fintech partner bank) (1)\n- Cybersecurity (SaaS) (1)\n- Advertising and marketing services (1)\n- Connected-car software (1)\n- Software (incident management / DevOps SaaS) (1)\n- Consumer technology (1)\n- Cybersecurity (SaaS and managed services) (1)\n- Advertising measurement software (1)\n- Online legal services (1)\n- Social media (US joint venture; office including content moderation) (1)\n- Geospatial data engineering services (1)\n- Broadcast media (local TV stations) (1)\n- Smart building / Property technology software (1)\n- Fintech / consumer banking app (1)\n- Software (point of sale and commerce) (1)\n- Payments / Fintech (1)\n- mobile games (skill-based competitions) (1)\n- Creator membership platform (1)\n- Software / Work management (1)\n- Technology (AI models) (1)\n- Media (news publishing) (1)\n- IT solutions / Value-added reseller (1)\n- Software / Social media management (1)\n- Professional information / Media (1)\n- E-commerce enablement / SaaS (1)\n- Financial services / Banking (1)\n- iGaming / Online gambling technology (1)\n- Hospitality Software (hotel property-management SaaS) (1)\n- Legal technology (1)\n- Insurance / Travel (1)\n- Media / Broadcasting (1)\n- Financial services / Digital banking (1)\n- Social media (trust and safety, content moderation) (1)\n- Consumer Goods / Tobacco (1)\n- Website-building software (WordPress) (1)\n- Customer data software (1)\n- digital asset custody and infrastructure (1)\n- Software / Cybersecurity (1)\n- Software / Search & observability (1)\n- Online luxury fashion retail (1)\n- Regional newspapers (1)\n- Online travel / E-commerce (1)\n- marketing and customer-engagement software (1)\n- Creative technology (stock media and AI video tools) (1)\n- Healthcare / Revenue cycle (1)\n- Enterprise SaaS (IT workflow software) (1)\n- Technology (cloud / managed services) (1)\n- Real estate technology (online home buying) (1)\n- Dev Tools (1)\n- Marketing technology (1)\n- tech career upskilling (edtech) (1)\n- Website Builder / SaaS (1)\n- cybersecurity software (1)\n- Fintech (payments) (1)\n- Website-building software (SaaS) (1)\n- Data security and privacy software (1)\n- E-commerce / Marketplace (1)\n- Productivity software (SaaS) (1)\n- Insurance Brokerage / Fintech (1)\n- Banking / financial services (1)\n- Crypto exchange (1)\n- Healthcare technology (SaaS) (1)\n- gambling affiliate marketing and sports data (1)\n- crypto data and analytics (1)\n- Hospitality software (short-term rental management) (1)\n- Retail (1)\n- Real estate software (1)\n- B2B sales data software (1)\n- Internet Infrastructure (1)\n- Fintech / Payments (AP/AR automation) (1)\n- AI language technology (translation software) (1)\n- E-commerce (pan-African marketplace and logistics) (1)\n- online freelance-work marketplace (1)\n- Cybersecurity (managed detection and response / security operations) (1)\n- Real estate technology (1)\n- Sports data (real-time data feeds for betting, fantasy and media) (1)\n- Live events ticketing (1)\n- Crypto / Fintech (1)\n- Fintech / Payments (1)\n- Blockchain and AI infrastructure startup (crypto) (1)\n- Business software (SaaS) (1)\n- Business and trade media (1)\n- IT management software for managed service providers (1)\n- Music licensing and creative software (1)\n- Insurance (digital insurer) (1)\n- geolocation and fraud-prevention software (1)\n- Product-management software (SaaS) (1)\n- Consumer software (family safety and location app) (1)\n- Software (product analytics) (1)\n- Fintech / payments (one-click checkout) (1)\n- Bitcoin mining / digital infrastructure (1)\n- Audience measurement (1)\n- online travel agency (1)\n- data observability software (1)\n- Cloud data software (1)\n- Cryptocurrency exchange (fintech) (1)\n- Enterprise hardware / infrastructure (1)\n- Wealth-management software (fintech) (1)\n- Creative digital-asset marketplace (Shutterstock subsidiary) (1)\n- Crypto / fintech (1)\n- BPO / Call Centers (1)\n- Consumer goods (small household appliances) (1)\n- Data infrastructure software (cloud data warehouse) (1)\n- Home interiors (online platform) (1)\n- Enterprise SaaS (CRM) (1)\n- Fintech (neobanking) (1)\n- crypto exchange (1)\n- Chemicals / Materials (1)\n- Telecom equipment (1)\n- Mobile games (1)\n- Technology (VR, metaverse and wearables hardware) (1)\n- E-commerce / fintech (1)\n- autonomous-vehicle testing software (1)\n- Software / developer tools (open source) (1)\n- online home-services marketplace (1)\n- Conversational AI software (1)\n- Enterprise software (digital adoption) (1)\n- Management consulting (1)\n- Technology hardware (PCs and printers) (1)\n- HR software (1)\n- Cybersecurity (managed detection and response) (1)\n- Online travel (1)\n- Video games (1)\n- Government (federal public service) (1)\n- Healthcare (1)\n- Logistics (1)\n- Fintech (custody for investment advisers) (1)\n- Gaming (1)\n- Online recruiting (early-career network) (1)\n- Insurance brokerage and fintech (1)\n- HR / Payroll Software (1)\n- Airlines / aviation group (1)\n- IT services / consulting (1)\n- Online food delivery (1)\n- Internet / Marketplace (1)\n- AI transcription and captioning (1)\n- Health tech (Alphabet) (1)\n- E-commerce marketing software (1)\n- Logistics / Freight Brokerage (1)\n- News Publishing (1)\n- Enterprise SaaS (developer/collaboration software) (1)\n- Software (Apple device management) (1)\n- Online recruiting / HR technology (job search and employer reviews) (1)\n- Maps and location technology (1)\n- Competitive intelligence software (1)\n- Consumer Goods (CPG) (1)\n- Consumer internet (Dailyhunt, Josh) (1)\n- Cybersecurity Software (1)\n- Enterprise information management software (1)\n- Contact-center software (1)\n- Design software (1)\n- Government (translation and interpretation services) (1)\n- Online home furnishings retail (1)\n- Telecom / BPO (1)\n- Mobile marketing measurement (ad tech) (1)\n- AI translation software (1)\n- Online fashion retail (1)\n- Financial education (edtech) (1)\n- Public radio broadcasting (1)\n- Video game services (localisation, testing, audio) (1)\n- E-commerce / online resale (1)\n- Data analytics and digital operations services (1)\n- Infrastructure engineering software (1)\n- Enterprise software (ERP) (1)\n- AI drug-discovery software (1)\n- Developer / Software (1)\n- Media monitoring and PR analytics (1)\n- Digital media (1)\n- Online creative courses (edtech) (1)\n\nGroup these labels into about 10 broad sector groups suitable as a categorical feature in a\nmodel trained on only 320 rows. Every group should have enough cuts to be useful. Keep the\ngroup names short (e.g. \"Software and big tech\", \"Banking and finance\", \"Telecom\").\n\nReturn only JSON in exactly this form, with every label above mapped to one group:\n{\n  \"group_definitions\": {\"<group name>\": \"<one sentence on what belongs in it>\"},\n  \"mapping\": {\"<exact sector label>\": \"<group name>\"},\n  \"notes\": \"<labels you were unsure about and why>\"\n}",
+    "response": {
+      "group_definitions": {
+        "Software and Big Tech": "General software developers, cloud providers, big tech conglomerates, developer tools, productivity SaaS, and core AI technology developers.",
+        "Banking and Finance": "Commercial and retail banking, fintech platforms, payment processing, insurance, cryptocurrency exchanges, and wealth management.",
+        "Media and Publishing": "Newspapers, digital news outlets, television and radio broadcasting, digital media, and social media platforms.",
+        "E-commerce and Retail": "Online and traditional retail, consumer marketplaces, quick commerce, food delivery, and digital travel booking.",
+        "IT Services and BPO": "IT consulting, managed service providers, call centres, business process outsourcing, and digital operations services.",
+        "Cybersecurity": "Cybersecurity software, network security, managed detection and response, and data privacy platforms.",
+        "Marketing and AdTech": "Advertising technology, marketing automation, customer data platforms, sales intelligence software, and PR/media analytics.",
+        "Gaming and Creative Tech": "Video game development, creative software tools, digital asset marketplaces, design platforms, and gaming services.",
+        "Telecom and Infrastructure": "Telecommunications operators, networking equipment, internet infrastructure, hardware manufacturing, and telecom tech.",
+        "Healthcare, EdTech and Other": "Healthcare, pharmaceuticals, biotech, edtech, government services, logistics, real estate tech, and physical manufacturing."
+      },
+      "mapping": {
+        "Banking": "Banking and Finance",
+        "Software": "Software and Big Tech",
+        "Telecommunications": "Telecom and Infrastructure",
+        "Telecom": "Telecom and Infrastructure",
+        "Education / Software": "Healthcare, EdTech and Other",
+        "Big Tech / Cloud": "Software and Big Tech",
+        "Cybersecurity software": "Cybersecurity",
+        "E-commerce software": "E-commerce and Retail",
+        "Big Tech / Cloud / Software": "Software and Big Tech",
+        "Business messaging software (CPaaS)": "Software and Big Tech",
+        "Big Tech / E-commerce / Cloud": "Software and Big Tech",
+        "Technology services and software": "Software and Big Tech",
+        "Social media": "Media and Publishing",
+        "Insurance": "Banking and Finance",
+        "Automotive": "Healthcare, EdTech and Other",
+        "Automotive software": "Healthcare, EdTech and Other",
+        "Media and entertainment": "Media and Publishing",
+        "Newspaper publishing": "Media and Publishing",
+        "Technology (enterprise software/cloud)": "Software and Big Tech",
+        "Technology / Ridesharing": "E-commerce and Retail",
+        "Food delivery and quick commerce": "E-commerce and Retail",
+        "Professional services": "IT Services and BPO",
+        "Freight logistics software and brokerage": "Healthcare, EdTech and Other",
+        "Consumer apps / AI video models": "Gaming and Creative Tech",
+        "Telecom software and IT services": "Telecom and Infrastructure",
+        "AI software for drug discovery": "Healthcare, EdTech and Other",
+        "Big Tech / Social / AI": "Software and Big Tech",
+        "Enterprise networking / infrastructure software": "Software and Big Tech",
+        "IT services / BPO": "IT Services and BPO",
+        "Digital Media": "Media and Publishing",
+        "Consumer internet / social media": "Media and Publishing",
+        "IT services and consulting": "IT Services and BPO",
+        "Fintech": "Banking and Finance",
+        "online grocery technology and warehouse robotics": "E-commerce and Retail",
+        "Logistics software (SaaS)": "Healthcare, EdTech and Other",
+        "Legal": "Healthcare, EdTech and Other",
+        "Media/Journalism": "Media and Publishing",
+        "Semiconductors": "Telecom and Infrastructure",
+        "Pharmaceuticals": "Healthcare, EdTech and Other",
+        "Fintech / digital payments": "Banking and Finance",
+        "Government (central civil service)": "Healthcare, EdTech and Other",
+        "Newspapers and media": "Media and Publishing",
+        "Payments and credit cards": "Banking and Finance",
+        "Beverage industry software": "Healthcare, EdTech and Other",
+        "Online personal styling (fashion e-commerce)": "E-commerce and Retail",
+        "Pharmaceuticals and vaccines": "Healthcare, EdTech and Other",
+        "Airline": "Healthcare, EdTech and Other",
+        "Grocery retail": "E-commerce and Retail",
+        "Digital banking": "Banking and Finance",
+        "Small-business management software": "Software and Big Tech",
+        "Banking (wealth management)": "Banking and Finance",
+        "Analytics software and credit scoring": "Banking and Finance",
+        "Software (CRM and marketing platform)": "Marketing and AdTech",
+        "Business travel management": "Healthcare, EdTech and Other",
+        "Media (newspapers)": "Media and Publishing",
+        "Media and publishing": "Media and Publishing",
+        "Online course software": "Healthcare, EdTech and Other",
+        "News publishing": "Media and Publishing",
+        "Contact centres and business process outsourcing (CRM/BPO)": "IT Services and BPO",
+        "Web hosting and cloud services": "Software and Big Tech",
+        "Appointment booking software (beauty and wellness)": "Software and Big Tech",
+        "Local newspapers": "Media and Publishing",
+        "Banking (fintech partner bank)": "Banking and Finance",
+        "Cybersecurity (SaaS)": "Cybersecurity",
+        "Advertising and marketing services": "Marketing and AdTech",
+        "Connected-car software": "Healthcare, EdTech and Other",
+        "Software (incident management / DevOps SaaS)": "Software and Big Tech",
+        "Consumer technology": "Software and Big Tech",
+        "Cybersecurity (SaaS and managed services)": "Cybersecurity",
+        "Advertising measurement software": "Marketing and AdTech",
+        "Online legal services": "Healthcare, EdTech and Other",
+        "Social media (US joint venture; office including content moderation)": "Media and Publishing",
+        "Geospatial data engineering services": "IT Services and BPO",
+        "Broadcast media (local TV stations)": "Media and Publishing",
+        "Smart building / Property technology software": "Healthcare, EdTech and Other",
+        "Fintech / consumer banking app": "Banking and Finance",
+        "Software (point of sale and commerce)": "E-commerce and Retail",
+        "Payments / Fintech": "Banking and Finance",
+        "mobile games (skill-based competitions)": "Gaming and Creative Tech",
+        "Creator membership platform": "Gaming and Creative Tech",
+        "Software / Work management": "Software and Big Tech",
+        "Technology (AI models)": "Software and Big Tech",
+        "Media (news publishing)": "Media and Publishing",
+        "IT solutions / Value-added reseller": "IT Services and BPO",
+        "Software / Social media management": "Marketing and AdTech",
+        "Professional information / Media": "Media and Publishing",
+        "E-commerce enablement / SaaS": "E-commerce and Retail",
+        "Financial services / Banking": "Banking and Finance",
+        "iGaming / Online gambling technology": "Gaming and Creative Tech",
+        "Hospitality Software (hotel property-management SaaS)": "Software and Big Tech",
+        "Legal technology": "Healthcare, EdTech and Other",
+        "Insurance / Travel": "Banking and Finance",
+        "Media / Broadcasting": "Media and Publishing",
+        "Financial services / Digital banking": "Banking and Finance",
+        "Social media (trust and safety, content moderation)": "Media and Publishing",
+        "Consumer Goods / Tobacco": "Healthcare, EdTech and Other",
+        "Website-building software (WordPress)": "Software and Big Tech",
+        "Customer data software": "Marketing and AdTech",
+        "digital asset custody and infrastructure": "Banking and Finance",
+        "Software / Cybersecurity": "Cybersecurity",
+        "Software / Search & observability": "Software and Big Tech",
+        "Online luxury fashion retail": "E-commerce and Retail",
+        "Regional newspapers": "Media and Publishing",
+        "Online travel / E-commerce": "E-commerce and Retail",
+        "marketing and customer-engagement software": "Marketing and AdTech",
+        "Creative technology (stock media and AI video tools)": "Gaming and Creative Tech",
+        "Healthcare / Revenue cycle": "Healthcare, EdTech and Other",
+        "Enterprise SaaS (IT workflow software)": "Software and Big Tech",
+        "Technology (cloud / managed services)": "Software and Big Tech",
+        "Real estate technology (online home buying)": "Healthcare, EdTech and Other",
+        "Dev Tools": "Software and Big Tech",
+        "Marketing technology": "Marketing and AdTech",
+        "tech career upskilling (edtech)": "Healthcare, EdTech and Other",
+        "Website Builder / SaaS": "Software and Big Tech",
+        "cybersecurity software": "Cybersecurity",
+        "Fintech (payments)": "Banking and Finance",
+        "Website-building software (SaaS)": "Software and Big Tech",
+        "Data security and privacy software": "Cybersecurity",
+        "E-commerce / Marketplace": "E-commerce and Retail",
+        "Productivity software (SaaS)": "Software and Big Tech",
+        "Insurance Brokerage / Fintech": "Banking and Finance",
+        "Banking / financial services": "Banking and Finance",
+        "Crypto exchange": "Banking and Finance",
+        "Healthcare technology (SaaS)": "Healthcare, EdTech and Other",
+        "gambling affiliate marketing and sports data": "Gaming and Creative Tech",
+        "crypto data and analytics": "Banking and Finance",
+        "Hospitality software (short-term rental management)": "Software and Big Tech",
+        "Retail": "E-commerce and Retail",
+        "Real estate software": "Healthcare, EdTech and Other",
+        "B2B sales data software": "Marketing and AdTech",
+        "Internet Infrastructure": "Telecom and Infrastructure",
+        "Fintech / Payments (AP/AR automation)": "Banking and Finance",
+        "AI language technology (translation software)": "Software and Big Tech",
+        "E-commerce (pan-African marketplace and logistics)": "E-commerce and Retail",
+        "online freelance-work marketplace": "E-commerce and Retail",
+        "Cybersecurity (managed detection and response / security operations)": "Cybersecurity",
+        "Real estate technology": "Healthcare, EdTech and Other",
+        "Sports data (real-time data feeds for betting, fantasy and media)": "Gaming and Creative Tech",
+        "Live events ticketing": "E-commerce and Retail",
+        "Crypto / Fintech": "Banking and Finance",
+        "Fintech / Payments": "Banking and Finance",
+        "Blockchain and AI infrastructure startup (crypto)": "Banking and Finance",
+        "Business software (SaaS)": "Software and Big Tech",
+        "Business and trade media": "Media and Publishing",
+        "IT management software for managed service providers": "Software and Big Tech",
+        "Music licensing and creative software": "Gaming and Creative Tech",
+        "Insurance (digital insurer)": "Banking and Finance",
+        "geolocation and fraud-prevention software": "Cybersecurity",
+        "Product-management software (SaaS)": "Software and Big Tech",
+        "Consumer software (family safety and location app)": "Software and Big Tech",
+        "Software (product analytics)": "Software and Big Tech",
+        "Fintech / payments (one-click checkout)": "Banking and Finance",
+        "Bitcoin mining / digital infrastructure": "Banking and Finance",
+        "Audience measurement": "Marketing and AdTech",
+        "online travel agency": "E-commerce and Retail",
+        "data observability software": "Software and Big Tech",
+        "Cloud data software": "Software and Big Tech",
+        "Cryptocurrency exchange (fintech)": "Banking and Finance",
+        "Enterprise hardware / infrastructure": "Telecom and Infrastructure",
+        "Wealth-management software (fintech)": "Banking and Finance",
+        "Creative digital-asset marketplace (Shutterstock subsidiary)": "Gaming and Creative Tech",
+        "Crypto / fintech": "Banking and Finance",
+        "BPO / Call Centers": "IT Services and BPO",
+        "Consumer goods (small household appliances)": "Healthcare, EdTech and Other",
+        "Data infrastructure software (cloud data warehouse)": "Software and Big Tech",
+        "Home interiors (online platform)": "E-commerce and Retail",
+        "Enterprise SaaS (CRM)": "Marketing and AdTech",
+        "Fintech (neobanking)": "Banking and Finance",
+        "crypto exchange": "Banking and Finance",
+        "Chemicals / Materials": "Healthcare, EdTech and Other",
+        "Telecom equipment": "Telecom and Infrastructure",
+        "Mobile games": "Gaming and Creative Tech",
+        "Technology (VR, metaverse and wearables hardware)": "Gaming and Creative Tech",
+        "E-commerce / fintech": "E-commerce and Retail",
+        "autonomous-vehicle testing software": "Healthcare, EdTech and Other",
+        "Software / developer tools (open source)": "Software and Big Tech",
+        "online home-services marketplace": "E-commerce and Retail",
+        "Conversational AI software": "Software and Big Tech",
+        "Enterprise software (digital adoption)": "Software and Big Tech",
+        "Management consulting": "IT Services and BPO",
+        "Technology hardware (PCs and printers)": "Telecom and Infrastructure",
+        "HR software": "Software and Big Tech",
+        "Cybersecurity (managed detection and response)": "Cybersecurity",
+        "Online travel": "E-commerce and Retail",
+        "Video games": "Gaming and Creative Tech",
+        "Government (federal public service)": "Healthcare, EdTech and Other",
+        "Healthcare": "Healthcare, EdTech and Other",
+        "Logistics": "Healthcare, EdTech and Other",
+        "Fintech (custody for investment advisers)": "Banking and Finance",
+        "Gaming": "Gaming and Creative Tech",
+        "Online recruiting (early-career network)": "Software and Big Tech",
+        "Insurance brokerage and fintech": "Banking and Finance",
+        "HR / Payroll Software": "Software and Big Tech",
+        "Airlines / aviation group": "Healthcare, EdTech and Other",
+        "IT services / consulting": "IT Services and BPO",
+        "Online food delivery": "E-commerce and Retail",
+        "Internet / Marketplace": "E-commerce and Retail",
+        "AI transcription and captioning": "Software and Big Tech",
+        "Health tech (Alphabet)": "Healthcare, EdTech and Other",
+        "E-commerce marketing software": "Marketing and AdTech",
+        "Logistics / Freight Brokerage": "Healthcare, EdTech and Other",
+        "News Publishing": "Media and Publishing",
+        "Enterprise SaaS (developer/collaboration software)": "Software and Big Tech",
+        "Software (Apple device management)": "Software and Big Tech",
+        "Online recruiting / HR technology (job search and employer reviews)": "Software and Big Tech",
+        "Maps and location technology": "Software and Big Tech",
+        "Competitive intelligence software": "Marketing and AdTech",
+        "Consumer Goods (CPG)": "Healthcare, EdTech and Other",
+        "Consumer internet (Dailyhunt, Josh)": "Media and Publishing",
+        "Cybersecurity Software": "Cybersecurity",
+        "Enterprise information management software": "Software and Big Tech",
+        "Contact-center software": "IT Services and BPO",
+        "Design software": "Gaming and Creative Tech",
+        "Government (translation and interpretation services)": "Healthcare, EdTech and Other",
+        "Online home furnishings retail": "E-commerce and Retail",
+        "Telecom / BPO": "Telecom and Infrastructure",
+        "Mobile marketing measurement (ad tech)": "Marketing and AdTech",
+        "AI translation software": "Software and Big Tech",
+        "Online fashion retail": "E-commerce and Retail",
+        "Financial education (edtech)": "Healthcare, EdTech and Other",
+        "Public radio broadcasting": "Media and Publishing",
+        "Video game services (localisation, testing, audio)": "Gaming and Creative Tech",
+        "E-commerce / online resale": "E-commerce and Retail",
+        "Data analytics and digital operations services": "IT Services and BPO",
+        "Infrastructure engineering software": "Software and Big Tech",
+        "Enterprise software (ERP)": "Software and Big Tech",
+        "AI drug-discovery software": "Healthcare, EdTech and Other",
+        "Developer / Software": "Software and Big Tech",
+        "Media monitoring and PR analytics": "Marketing and AdTech",
+        "Digital media": "Media and Publishing",
+        "Online creative courses (edtech)": "Healthcare, EdTech and Other"
+      },
+      "notes": "1. Social media labels ('Social media', 'Consumer internet / social media', etc.) were mapped to 'Media and Publishing' as layoff drivers often reflect digital content/moderation shifts. 2. Specialised vertical software (e.g., 'AI drug-discovery software', 'Hospitality Software', 'Real estate software') was split between domain groups ('Healthcare, EdTech and Other') and general SaaS depending on whether domain specificity predominated. 3. CRM and marketing platforms were grouped under 'Marketing and AdTech' rather than general SaaS due to shared functional characteristics."
+    },
+    "decision": "modified",
+    "justification": "Gemini's grouping was mostly sound: every one of the 231 labels was mapped with its exact spelling, and banking, fintech, telecom and newspaper labels were grouped consistently. I changed three things. (1) It placed social media platforms with publishers in 'Media and Publishing'. Those 7 cuts are only 29% employer-attributed versus 61% for actual media companies (mostly content-moderation cuts at platforms), so the placement hid a real difference and was inconsistent with its own choice to put 'Big Tech / Social / AI' under software. I moved them to 'Software and Big Tech'. (2) 'Healthcare, EdTech and Other' was a 51-cut catch-all (edtech, pharma, automotive, logistics, legal, airlines, government) whose name implied a coherent group. I split out 'Healthcare and Pharma' (10 cuts) and 'EdTech' (10 cuts) and renamed the remaining 31 'Other'. (3) 'Cybersecurity' was 12 of 12 employer-attributed; a perfectly separated category can make logistic regression unstable and cybersecurity vendors are software companies, so I merged it into 'Software and Big Tech'. Minor placements (management consulting under IT services, gambling data under gaming) were left as defensible.",
+    "modifications": [
+      {
+        "label": "Education / Software",
+        "from": "Healthcare, EdTech and Other",
+        "to": "EdTech",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "Cybersecurity software",
+        "from": "Cybersecurity",
+        "to": "Software and Big Tech",
+        "reason": "Cybersecurity merged into software (12/12 employer-attributed group)"
+      },
+      {
+        "label": "Social media",
+        "from": "Media and Publishing",
+        "to": "Software and Big Tech",
+        "reason": "Social media platform, not a publisher"
+      },
+      {
+        "label": "Automotive",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Automotive software",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Freight logistics software and brokerage",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "AI software for drug discovery",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Healthcare and Pharma",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "Consumer internet / social media",
+        "from": "Media and Publishing",
+        "to": "Software and Big Tech",
+        "reason": "Social media platform, not a publisher"
+      },
+      {
+        "label": "Logistics software (SaaS)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Legal",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Pharmaceuticals",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Healthcare and Pharma",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "Government (central civil service)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Beverage industry software",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Pharmaceuticals and vaccines",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Healthcare and Pharma",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "Airline",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Business travel management",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Online course software",
+        "from": "Healthcare, EdTech and Other",
+        "to": "EdTech",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "Cybersecurity (SaaS)",
+        "from": "Cybersecurity",
+        "to": "Software and Big Tech",
+        "reason": "Cybersecurity merged into software (12/12 employer-attributed group)"
+      },
+      {
+        "label": "Connected-car software",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Cybersecurity (SaaS and managed services)",
+        "from": "Cybersecurity",
+        "to": "Software and Big Tech",
+        "reason": "Cybersecurity merged into software (12/12 employer-attributed group)"
+      },
+      {
+        "label": "Online legal services",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Social media (US joint venture; office including content moderation)",
+        "from": "Media and Publishing",
+        "to": "Software and Big Tech",
+        "reason": "Social media platform, not a publisher"
+      },
+      {
+        "label": "Smart building / Property technology software",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Legal technology",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Social media (trust and safety, content moderation)",
+        "from": "Media and Publishing",
+        "to": "Software and Big Tech",
+        "reason": "Social media platform, not a publisher"
+      },
+      {
+        "label": "Consumer Goods / Tobacco",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Software / Cybersecurity",
+        "from": "Cybersecurity",
+        "to": "Software and Big Tech",
+        "reason": "Cybersecurity merged into software (12/12 employer-attributed group)"
+      },
+      {
+        "label": "Healthcare / Revenue cycle",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Healthcare and Pharma",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "Real estate technology (online home buying)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "tech career upskilling (edtech)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "EdTech",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "cybersecurity software",
+        "from": "Cybersecurity",
+        "to": "Software and Big Tech",
+        "reason": "Cybersecurity merged into software (12/12 employer-attributed group)"
+      },
+      {
+        "label": "Data security and privacy software",
+        "from": "Cybersecurity",
+        "to": "Software and Big Tech",
+        "reason": "Cybersecurity merged into software (12/12 employer-attributed group)"
+      },
+      {
+        "label": "Healthcare technology (SaaS)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Healthcare and Pharma",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "Real estate software",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Cybersecurity (managed detection and response / security operations)",
+        "from": "Cybersecurity",
+        "to": "Software and Big Tech",
+        "reason": "Cybersecurity merged into software (12/12 employer-attributed group)"
+      },
+      {
+        "label": "Real estate technology",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "geolocation and fraud-prevention software",
+        "from": "Cybersecurity",
+        "to": "Software and Big Tech",
+        "reason": "Cybersecurity merged into software (12/12 employer-attributed group)"
+      },
+      {
+        "label": "Consumer goods (small household appliances)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Chemicals / Materials",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "autonomous-vehicle testing software",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Cybersecurity (managed detection and response)",
+        "from": "Cybersecurity",
+        "to": "Software and Big Tech",
+        "reason": "Cybersecurity merged into software (12/12 employer-attributed group)"
+      },
+      {
+        "label": "Government (federal public service)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Healthcare",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Healthcare and Pharma",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "Logistics",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Airlines / aviation group",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Health tech (Alphabet)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Healthcare and Pharma",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "Logistics / Freight Brokerage",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Consumer Goods (CPG)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Cybersecurity Software",
+        "from": "Cybersecurity",
+        "to": "Software and Big Tech",
+        "reason": "Cybersecurity merged into software (12/12 employer-attributed group)"
+      },
+      {
+        "label": "Government (translation and interpretation services)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Other",
+        "reason": "Catch-all group renamed honestly"
+      },
+      {
+        "label": "Financial education (edtech)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "EdTech",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "AI drug-discovery software",
+        "from": "Healthcare, EdTech and Other",
+        "to": "Healthcare and Pharma",
+        "reason": "Split from catch-all group"
+      },
+      {
+        "label": "Online creative courses (edtech)",
+        "from": "Healthcare, EdTech and Other",
+        "to": "EdTech",
+        "reason": "Split from catch-all group"
+      }
+    ],
+    "final_file": "data/sector_map.json"
+  }
+]

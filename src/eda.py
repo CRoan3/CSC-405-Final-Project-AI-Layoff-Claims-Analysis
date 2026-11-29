@@ -169,11 +169,16 @@ def cuts_per_quarter_chart(df: pd.DataFrame) -> plt.Figure:
 
 # 100% stacked horizontal bars: within each group (e.g. year or evidence tier), the share
 # of cuts that were explicit, mixed or blamed. The number of cuts is shown in each label.
+# sort_by_size=True lists the largest groups first (used for sectors, which have no natural order).
 def attribution_by_chart(
-    df: pd.DataFrame, by: str, title: str, subtitle: str = ""
+    df: pd.DataFrame, by: str, title: str, subtitle: str = "", sort_by_size: bool = False
 ) -> plt.Figure:
     order = ["explicit", "mixed", "blamed"]
     counts = pd.crosstab(df[by], df["Attribution"]).reindex(columns=order, fill_value=0)
+    if sort_by_size:
+        counts = counts.loc[counts.sum(axis=1).sort_values(ascending=False).index]
+        if "Other" in counts.index:  # a catch-all group reads best at the bottom
+            counts = counts.loc[[i for i in counts.index if i != "Other"] + ["Other"]]
     shares = counts.div(counts.sum(axis=1), axis=0) * 100
     row_labels = [f"{idx}  (n={n})" for idx, n in counts.sum(axis=1).items()]
 
@@ -445,6 +450,13 @@ def save_all(df: pd.DataFrame, out_dir: Path = FIGURES_DIR) -> dict[str, plt.Fig
             "Evidence tier",
             "Who attributed the cut to AI, by evidence tier",
             "Tier 1 = filings and company statements; Tier 3 = outside reporting only",
+        ),
+        "04b_attribution_by_sector": attribution_by_chart(
+            df,
+            "sector_group",
+            "Who attributed the cut to AI, by sector",
+            "Sector groups from the AI-assisted mapping, reviewed and modified by hand",
+            sort_by_size=True,
         ),
         "05_job_family_heatmap": job_family_heatmap(df),
         "06_size_distribution": size_distribution_chart(df),
