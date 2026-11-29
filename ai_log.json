@@ -577,5 +577,59 @@
       }
     ],
     "final_file": "data/sector_map.json"
+  },
+  {
+    "id": "missing_size",
+    "title": "Handling cuts with no layoff size",
+    "step": "Data cleaning",
+    "model": "gemini-3.5-flash",
+    "timestamp": "2026-11-29T17:01:08+00:00",
+    "prompt": "You are assisting with a data science project on the AI Layoffs Register (2023-2026), which lists 320 job cuts that employers, filings or news reports linked to AI. The label is employer_attributed: 1 if the employer itself named AI as a cause (235 cuts), 0 if only outside sources blamed AI (85 cuts). The goal is to find what distinguishes the two groups.\n\nLayoff size (number of roles) is missing for 49 of 320 cuts (15.3%).\nAmong cuts with a missing size, 71.4% are employer-attributed; among cuts\nwith a known size, 73.8% are.\n\nSummary of the known sizes:\ncount      271.0\nmean      1532.5\nstd       3293.4\nmin          3.0\n25%        100.0\n50%        290.0\n75%       1000.0\nmax      25000.0\n\nHow should I handle the missing sizes for (a) descriptive statistics and hypothesis tests and\n(b) a logistic regression and random forest classifier? Consider dropping rows, median or\nmodel-based imputation, and missing-value indicator flags. Recommend one approach for each\nand explain the risks in under 200 words.",
+    "response": "**(a) Descriptive Statistics & Hypothesis Tests**\n* **Recommendation:** Use **complete-case analysis** (reporting metrics on the 271 known sizes only) paired with non-parametric tests (e.g., Mann-Whitney U) due to extreme right-skewness.\n* **Risks:** Reduces statistical power by 15.3%. However, selection bias is minimal because attribution rates are nearly identical between missing (71.4%) and known (73.8%) groups. Imputing fake sizes for hypothesis testing would artificially inflate sample size, compress variance, and invalidate $p$-values.\n\n**(b) Logistic Regression & Random Forest Classifiers**\n* **Recommendation:** Apply **log-transformation, median imputation, and a binary missingness indicator flag** (`size_is_missing`). \n* **Risks:** Median imputation compresses variance and can attenuate logistic regression coefficients if unflagged. The missingness indicator introduces a slight risk of overfitting if missingness is strictly Missing Completely at Random (MCAR). However, this combined approach retains all 320 target labels while allowing both parametric (logistic) and non-parametric (tree-based) models to explicitly learn whether missingness itself predicts employer attribution.",
+    "decision": "accepted",
+    "justification": "Accepted. Gemini recommended complete-case analysis with non-parametric tests for the statistics and median imputation plus a missing-value flag for the models, which is the approach already implemented. Its claim that selection bias is minimal rested only on the similar employer share in missing vs known rows (71.4% vs 73.8%), so I tested it further: missing sizes are not significantly related to evidence tier (p = 0.26), year (p = 0.63), execution status (p = 0.11) or sector (p = 0.95), which supports the conclusion. Two corrections: dropping 15.3% of rows does not reduce power by 15.3%, and the imputation median must be fitted inside each cross-validation fold to avoid leakage, which the pipeline already does.",
+    "verification": {
+      "missingness_vs_tier_p": 0.255,
+      "missingness_vs_year_p": 0.632,
+      "missingness_vs_execution_p": 0.113,
+      "missingness_vs_sector_p": 0.95
+    }
+  },
+  {
+    "id": "outliers",
+    "title": "Handling layoff-size outliers",
+    "step": "Exploratory analysis",
+    "model": "gemini-3.5-flash",
+    "timestamp": "2026-11-29T17:04:36+00:00",
+    "prompt": "You are assisting with a data science project on the AI Layoffs Register (2023-2026), which lists 320 job cuts that employers, filings or news reports linked to AI. The label is employer_attributed: 1 if the employer itself named AI as a cause (235 cuts), 0 if only outside sources blamed AI (85 cuts). The goal is to find what distinguishes the two groups.\n\nKnown layoff sizes (271 cuts): median 290, mean 1533, maximum 25000,\nskewness 3.82. The 1.5 x IQR rule (Q1 = 100, Q3 = 1000) flags 47 cuts above\n2350 roles as outliers. After a log(1 + size) transform the skewness is 0.26.\n\nThe large cuts are real, documented events (for example a 25,000-role cut at a large company),\nnot data-entry errors. Should I remove, cap, transform or keep these outliers for EDA,\nhypothesis tests (comparing size between the two groups) and the classifiers? Recommend an\napproach and justify it in under 200 words.",
+    "response": "**Recommendation:** **Do not remove or cap** the data. Retain raw sizes for rank-based/tree methods, and use the **$\\log(1 + \\text{size})$ transformation** for parametric testing and distance-based models.\n\n**Justification:**\n\n1. **Data Integrity:** The extreme values reflect real enterprise-scale events. Removing or capping them eliminates critical domain signals about whether mega-corporations self-attribute AI layoffs differently than smaller firms.\n2. **EDA:** Visualize log-transformed distributions to resolve multi-order-of-magnitude compression, but report non-parametric metrics (median, IQR) alongside means for business context.\n3. **Hypothesis Testing:** Use the **Mann-Whitney U test** on raw values (rank-based, robust to extreme skew) or a **Welch’s t-test** on $\\log(1 + \\text{size})$. The log transformation reduces skewness to 0.26, satisfying normality assumptions without discarding valid data.\n4. **Classification:**\n   * **Tree-based models (Random Forest, XGBoost):** Use raw sizes. Decision trees rely on monotonic splits and are inherently invariant to outliers.\n   * **Linear/Distance models (Logistic Regression, SVM):** Use log-transformed features to prevent high-leverage extreme cuts from disproportionately pulling decision boundaries or causing gradient instability.",
+    "decision": "accepted",
+    "justification": "Accepted. Gemini recommended keeping the outliers, using log(1 + size) for plots and linear models, and a rank-based test for comparing groups, which matches the approach already implemented: the large cuts are real, documented events, not errors. I corrected one claim: a skewness of 0.26 does not by itself establish normality. A Shapiro-Wilk test on log size rejects normality for the blamed group (p = 0.024), so Mann-Whitney remains the primary test. Its suggestion of a Welch t-test on log size was useful as a robustness check: it gives t = 0.09, p = 0.93, agreeing with Mann-Whitney (p = 0.80). Its speculation that very large firms attribute layoffs differently is not supported: outliers make up 14.5% of employer-attributed and 15.3% of blamed cuts.",
+    "verification": {
+      "shapiro_log_size_employer_p": 0.0965,
+      "shapiro_log_size_blamed_p": 0.0242,
+      "welch_t_log_size": 0.087,
+      "welch_p": 0.931,
+      "outlier_share_employer": 0.145,
+      "outlier_share_blamed": 0.153
+    }
+  },
+  {
+    "id": "chi_square_years",
+    "title": "Low expected count in the year x attribution chi-square test",
+    "step": "Hypothesis testing",
+    "model": "gemini-3.5-flash",
+    "timestamp": "2026-11-29T17:07:16+00:00",
+    "prompt": "You are assisting with a data science project on the AI Layoffs Register (2023-2026), which lists 320 job cuts that employers, filings or news reports linked to AI. The label is employer_attributed: 1 if the employer itself named AI as a cause (235 cuts), 0 if only outside sources blamed AI (85 cuts). The goal is to find what distinguishes the two groups.\n\nI want to test whether the share of employer-attributed cuts changed by year with a\nchi-square test of independence. Observed counts:\nemployer_attributed  Blamed by others  Employer-attributed\nyear                                                      \n2023                                2                   10\n2024                                9                   20\n2025                               19                   59\n2026                               55                  146\n\nExpected counts under independence:\nemployer_attributed  Blamed by others  Employer-attributed\nyear                                                      \n2023                              3.2                  8.8\n2024                              7.7                 21.3\n2025                             20.7                 57.3\n2026                             53.4                147.6\n\nIs the chi-square test valid here? If not, what should I do instead (for example merging\ncategories, Fisher's exact test, or something else), and what are the trade-offs? Answer in\nunder 200 words.",
+    "response": "**Validity:** **Borderline valid.** Under standard guidelines (Cochran’s rule), the Chi-square test is technically acceptable because all expected counts are $> 1$ and only 12.5% of cells (1 out of 8: 2023 \"Blamed by others\" at 3.2) have an expected count $< 5$ (under the 20% threshold). However, low expected counts can make the asymptotic $p$-value less reliable.\n\n**Alternatives & Trade-offs:**\n\n1. **Fisher-Freeman-Halton Exact Test (Fisher's test for $r \\times c$ tables):**\n   * *Pros:* Computes exact $p$-values without relying on large-sample approximations.\n   * *Cons:* Can be slightly conservative (lower statistical power).\n\n2. **Collapse Categories (e.g., merge 2023 & 2024):**\n   * *Pros:* Raises all expected counts well above 5, ensuring robust Chi-square validity.\n   * *Cons:* Loses single-year granularity for early data.\n\n3. **Cochran-Armitage Trend Test / Logistic Regression:**\n   * *Pros:* Leverages the **ordinal nature of time**, offering greater power to detect a directional trend over years than an unordered Chi-square test.\n   * *Cons:* Assumes a monotonic trend rather than arbitrary non-linear shifts between years.\n\n**Recommendation:** Use the **Cochran-Armitage trend test** or **logistic regression** (modeling year as ordinal/continuous). It respects temporal order and handles small cell sizes better than a standard Chi-square test.",
+    "decision": "modified",
+    "justification": "Modified. Gemini correctly pointed out that under Cochran's rule (no expected count below 1, at most 20% below 5) the 4-year chi-square test was already acceptable, so my original reason for merging years was stricter than necessary; I corrected the explanation but kept the merged test as the conservative primary analysis. I did not adopt its recommendation to replace the chi-square with a Cochran-Armitage trend test, because that tests only a monotonic trend while the research question asks whether the share differs between years in any pattern. I added both of its other suggestions as robustness checks: an exact permutation test (p = 0.766) and the trend test (p = 0.674) agree with the 4-year (p = 0.763) and merged (p = 0.877) chi-square tests that the employer share did not change over time.",
+    "verification": {
+      "chi2_four_years_p": 0.763,
+      "chi2_merged_p": 0.877,
+      "exact_permutation_p": 0.766,
+      "cochran_armitage_p": 0.674
+    },
+    "code_change": "src/stats.py: corrected the test explanation; added permutation_chi_square() and cochran_armitage() as robustness checks"
   }
 ]

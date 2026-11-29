@@ -142,14 +142,66 @@ def test_tier_vs_attribution(df: pd.DataFrame) -> dict:
     return result
 
 
+# Exact version of the chi-square test (Fisher–Freeman–Halton style) by permutation:
+# shuffle the labels many times and count how often the shuffled chi-square statistic is
+# at least as large as the real one. No large-sample approximation is needed.
+def permutation_chi_square(df: pd.DataFrame, row: str, n_resamples: int = 20000, seed: int = 405) -> dict:
+    groups = pd.factorize(df[row])[0]
+    y = df[LABEL].to_numpy()
+    n_groups = groups.max() + 1
+    group_sizes = np.bincount(groups, minlength=n_groups)
+    p_one = y.mean()
+
+    # Chi-square statistic for a binary label, computed directly for speed.
+    def chi2_stat(labels: np.ndarray) -> float:
+        ones = np.bincount(groups, weights=labels, minlength=n_groups)
+        exp1 = group_sizes * p_one
+        exp0 = group_sizes * (1 - p_one)
+        return float((((ones - exp1) ** 2) / exp1 + ((group_sizes - ones - exp0) ** 2) / exp0).sum())
+
+    rng = np.random.default_rng(seed)
+    observed = chi2_stat(y)
+    sims = np.array([chi2_stat(rng.permutation(y)) for _ in range(n_resamples)])
+    return {
+        "name": "Exact test (Fisher–Freeman–Halton, by permutation)",
+        "statistic_name": "chi2",
+        "statistic": observed,
+        "p_value": float((sims >= observed).mean()),
+        "note": f"{n_resamples:,} label shuffles; avoids the large-sample approximation",
+    }
+
+
+# Cochran–Armitage test for a steady (monotonic) trend in the employer share across
+# ordered years. It only detects a consistent rise or fall, not other patterns.
+def cochran_armitage(df: pd.DataFrame, row: str) -> dict:
+    table = pd.crosstab(df[row], df[LABEL]).sort_index()
+    n = table.sum(axis=1).to_numpy()
+    x = table[1].to_numpy()
+    scores = np.arange(len(n))
+    total = n.sum()
+    p_bar = x.sum() / total
+    t = (scores * (x - n * p_bar)).sum()
+    var = p_bar * (1 - p_bar) * ((n * scores**2).sum() - (n * scores).sum() ** 2 / total)
+    z = t / np.sqrt(var)
+    return {
+        "name": "Cochran–Armitage trend test",
+        "statistic_name": "z",
+        "statistic": float(z),
+        "p_value": float(2 * stats.norm.sf(abs(z))),
+        "note": "tests only a steady upward or downward trend across the four years",
+    }
+
+
 # Test 2: has the share of cuts that employers attribute to AI changed by year?
-# 2023 has only 12 cuts, which gives an expected 'blamed' count of 3.2. Chi-square
-# needs every expected count to be at least 5, so 2023 is merged with 2024.
+# Under Cochran's rule (no expected count below 1, at most 20% of cells below 5) the
+# 4-year test is acceptable: only 1 of 8 cells (2023 'blamed', 3.2) is below 5. 2023 is
+# still merged with 2024 as the conservative primary analysis, and the 4-year test, an
+# exact permutation test and a trend test are reported as robustness checks.
 def test_year_vs_attribution(df: pd.DataFrame) -> dict:
     grouped = df.assign(
         year_group=df["year"].map(lambda y: "2023–24" if y <= 2024 else str(y))
     )
-    return _chi_square(
+    result = _chi_square(
         grouped,
         "year_group",
         name="Year × attribution",
@@ -157,11 +209,28 @@ def test_year_vs_attribution(df: pd.DataFrame) -> dict:
         h1="The share of employer-attributed cuts differs between years.",
         why=(
             "Year is treated as a category and the label is binary, so a chi-square test "
-            "compares the proportions across years. 2023 (12 cuts) is merged with 2024 "
-            "because on its own its expected 'blamed' count is 3.2, below the minimum of 5 "
-            "the test needs to be reliable."
+            "compares the proportions across years. With all four years, 1 of 8 expected "
+            "counts (2023 'blamed', 3.2) is below 5. Cochran's rule allows this (at most 20% "
+            "of cells below 5, none below 1), but 2023 (12 cuts) is merged with 2024 as a "
+            "conservative choice so every expected count is at least 10.9. Other versions of "
+            "the test are reported below as robustness checks."
         ),
     )
+    four_years = _chi_square(df, "year", name="Chi-square, all four years", h0="", h1="", why="")
+    result["original_table"] = four_years["table"]
+    result["original_expected"] = four_years["expected"]
+    result["robustness"] = [
+        {
+            "name": "Chi-square, all four years",
+            "statistic_name": "chi2",
+            "statistic": four_years["statistic"],
+            "p_value": four_years["p_value"],
+            "note": f"1 of 8 expected counts below 5 (min {four_years['min_expected']:.1f}); acceptable under Cochran's rule",
+        },
+        permutation_chi_square(df, "year"),
+        cochran_armitage(df, "year"),
+    ]
+    return result
 
 
 # Test 3: are employer-attributed cuts larger or smaller than blamed cuts?
@@ -293,6 +362,9 @@ if __name__ == "__main__":
         elif "n" in res:
             print(f"  n = {res['n']}")
         print(f"  -> {res['decision']}")
+        for r in res.get("robustness", []):
+            print(f"  Robustness, {r['name']}: {r['statistic_name']} = {r['statistic']:.3f}, "
+                  f"p = {r['p_value']:.3f} ({r['note']})")
         if "followup" in res:
             f = res["followup"]
             print(
