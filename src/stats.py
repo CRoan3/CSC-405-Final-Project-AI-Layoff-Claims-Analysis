@@ -4,8 +4,7 @@ Every test returns a dictionary with the null and alternative hypotheses, why th
 fits, the test statistic, the p-value, an effect size and the decision at alpha = 0.05,
 so the Streamlit report can show all of it without recomputing anything.
 
-Run directly to print every result:
-    python src/stats.py
+Run directly to print every result: python src/stats.py
 """
 
 from __future__ import annotations
@@ -81,7 +80,9 @@ def _strength(v: float) -> str:
 # Run a chi-square test of independence and package the result.
 # Also reports the smallest expected count, because the test is only reliable when
 # every expected count is at least 5.
-def _chi_square(df: pd.DataFrame, row: str, name: str, h0: str, h1: str, why: str) -> dict:
+def _chi_square(
+    df: pd.DataFrame, row: str, name: str, h0: str, h1: str, why: str
+) -> dict:
     table = pd.crosstab(df[row], df[LABEL]).rename(columns=LABEL_NAMES)
     chi2, p, dof, expected = stats.chi2_contingency(table)
     v = cramers_v(chi2, table)
@@ -92,7 +93,9 @@ def _chi_square(df: pd.DataFrame, row: str, name: str, h0: str, h1: str, why: st
         "h1": h1,
         "why": why,
         "table": table,
-        "expected": pd.DataFrame(expected, index=table.index, columns=table.columns).round(1),
+        "expected": pd.DataFrame(
+            expected, index=table.index, columns=table.columns
+        ).round(1),
         "min_expected": float(expected.min()),
         "statistic": float(chi2),
         "statistic_name": "chi2",
@@ -143,7 +146,9 @@ def test_tier_vs_attribution(df: pd.DataFrame) -> dict:
 # 2023 has only 12 cuts, which gives an expected 'blamed' count of 3.2. Chi-square
 # needs every expected count to be at least 5, so 2023 is merged with 2024.
 def test_year_vs_attribution(df: pd.DataFrame) -> dict:
-    grouped = df.assign(year_group=df["year"].map(lambda y: "2023–24" if y <= 2024 else str(y)))
+    grouped = df.assign(
+        year_group=df["year"].map(lambda y: "2023–24" if y <= 2024 else str(y))
+    )
     return _chi_square(
         grouped,
         "year_group",
@@ -179,7 +184,10 @@ def test_size_by_attribution(df: pd.DataFrame) -> dict:
             "very large cuts cannot dominate the result."
         ),
         "n": {LABEL_NAMES[1]: len(emp), LABEL_NAMES[0]: len(blamed)},
-        "medians": {LABEL_NAMES[1]: float(emp.median()), LABEL_NAMES[0]: float(blamed.median())},
+        "medians": {
+            LABEL_NAMES[1]: float(emp.median()),
+            LABEL_NAMES[0]: float(blamed.median()),
+        },
         "statistic": float(u),
         "statistic_name": "U",
         "p_value": float(p),
@@ -192,7 +200,9 @@ def test_size_by_attribution(df: pd.DataFrame) -> dict:
 # Test 4: are AI-linked cuts getting larger over time?
 def test_size_over_time(df: pd.DataFrame) -> dict:
     sized = df.dropna(subset=["log_size"])
-    rho, p = stats.spearmanr(sized["date"].map(pd.Timestamp.toordinal), sized["log_size"])
+    rho, p = stats.spearmanr(
+        sized["date"].map(pd.Timestamp.toordinal), sized["log_size"]
+    )
     return {
         "name": "Layoff size over time",
         "test": "Spearman rank correlation",
@@ -253,7 +263,12 @@ if __name__ == "__main__":
     pd.set_option("display.width", 140)
 
     print("Layoff size by attribution:")
-    print(size_summary(cuts.assign(label=cuts[LABEL].map(LABEL_NAMES)), "label").to_string(), "\n")
+    print(
+        size_summary(
+            cuts.assign(label=cuts[LABEL].map(LABEL_NAMES)), "label"
+        ).to_string(),
+        "\n",
+    )
     print("Layoff size by year:")
     print(size_summary(cuts, "year").to_string(), "\n")
     print("Attribution share by year:")
@@ -267,7 +282,9 @@ if __name__ == "__main__":
         print(f"  H0: {res['h0']}")
         line = f"  {res['statistic_name']} = {res['statistic']:.3f}"
         if "dof" in res:
-            line += f", df = {res['dof']}, min expected count = {res['min_expected']:.1f}"
+            line += (
+                f", df = {res['dof']}, min expected count = {res['min_expected']:.1f}"
+            )
         print(line + f", p = {res['p_value']:.4g}")
         strength = f" ({res['effect_strength']})" if "effect_strength" in res else ""
         print(f"  {res['effect_name']} = {res['effect_size']:.3f}{strength}")
