@@ -41,11 +41,26 @@ st.markdown(
             position: static !important;
         }
         [data-testid="stMainBlockContainer"] { padding: 0 1rem !important; max-width: 100% !important; }
+        /* Controls do nothing on paper; the collapsed table preview is empty when printed. */
+        [data-testid="stSelectbox"], [data-testid="stRadio"], [data-testid="stTextInput"],
+        [data-testid="stButton"], [data-testid="stExpander"]:has(details:not([open])) {
+            display: none !important;
+        }
         [data-testid="stImage"], [data-testid="stTable"], [data-testid="stAlert"],
         [data-testid="stMetric"], figure, img, table { break-inside: avoid; }
-        /* Each numbered section after the overview starts on a new page. */
-        h2#data-cleaning, h2#exploratory-analysis, h2#hypothesis-tests,
-        h2#machine-learning, h2#ai-assisted-analysis, h2#conclusions { break-before: page; }
+        /* Keep headings with what follows, and captions with their chart. */
+        [data-testid="stElementContainer"]:has(h2, h3, h4) { break-after: avoid; }
+        [data-testid="stElementContainer"]:has([data-testid="stCaptionContainer"]) { break-before: avoid; }
+        /* Even chart sizes: tall charts no longer fill a whole page. */
+        [data-testid="stImage"] img { max-height: 7.6in; width: auto !important;
+                                      max-width: 100%; object-fit: contain; }
+        [data-testid="stVerticalBlock"] { gap: 0.6rem !important; }
+        /* Bold one-line labels ("Observed counts", "Gemini's response") stay with what follows. */
+        [data-testid="stElementContainer"]:has([data-testid="stMarkdownContainer"] > p:only-child > strong:only-child) {
+            break-after: avoid;
+        }
+        /* The long AI section starts on a fresh page; other sections flow on. */
+        h2#ai-assisted-analysis { break-before: page; }
     }
     </style>
     """,
