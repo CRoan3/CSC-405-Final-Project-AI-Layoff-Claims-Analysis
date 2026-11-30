@@ -10,6 +10,9 @@ Run from the repository root:
 
 from __future__ import annotations
 
+import io
+
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -22,6 +25,32 @@ import stats
 from cleaning import LEAKY_COLUMNS, clean, missing_summary
 
 st.set_page_config(page_title="AI Layoff Claims Analysis", page_icon="📉", layout="wide")
+
+# Print styles for the PDF export: hide the sidebar and toolbar, let the page grow past
+# one screen, and keep charts and tables from splitting across pages.
+st.markdown(
+    """
+    <style>
+    @media print {
+        [data-testid="stSidebar"], [data-testid="stHeader"], [data-testid="stToolbar"],
+        [data-testid="stDecoration"], [data-testid="stStatusWidget"],
+        [data-testid="stSidebarCollapsedControl"] { display: none !important; }
+        html, body, [data-testid="stApp"], [data-testid="stAppViewContainer"],
+        [data-testid="stMain"], [data-testid="stMainBlockContainer"] {
+            overflow: visible !important; height: auto !important;
+            position: static !important;
+        }
+        [data-testid="stMainBlockContainer"] { padding: 0 1rem !important; max-width: 100% !important; }
+        [data-testid="stImage"], [data-testid="stTable"], [data-testid="stAlert"],
+        [data-testid="stMetric"], figure, img, table { break-inside: avoid; }
+        /* Each numbered section after the overview starts on a new page. */
+        h2#data-cleaning, h2#exploratory-analysis, h2#hypothesis-tests,
+        h2#machine-learning, h2#ai-assisted-analysis, h2#conclusions { break-before: page; }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 LABEL = "employer_attributed"
 DATASET_URL = "https://www.kaggle.com/datasets/ailayoffs/ai-layoffs-register-2023-2026-every-row-sourced"
@@ -68,9 +97,18 @@ def get_importance():
     return models.rf_permutation_importance(cuts, "Structured")
 
 
-# Build a chart once and reuse it (charts are cached by name).
+# Render a matplotlib figure to PNG bytes and close it. Sessions share the cached
+# PNG, never a live Figure, so two viewers drawing at once cannot corrupt a chart.
+def png(fig) -> bytes:
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return buf.getvalue()
+
+
+# Build a chart once and reuse it (charts are cached by name as PNG bytes).
 @st.cache_resource(show_spinner=False)
-def chart(name: str, *args):
+def chart(name: str) -> bytes:
     cuts, _ = get_data()
     builders = {
         "missing": lambda: eda.missing_values_chart(cuts),
@@ -89,13 +127,18 @@ def chart(name: str, *args):
         "size_attr": lambda: eda.size_by_attribution_chart(cuts),
         "size_pct": lambda: eda.size_vs_pct_chart(cuts),
     }
-    return builders[name]()
+    return png(builders[name]())
 
 
-# Show a figure followed by a caption box that interprets it.
-def figure(fig, caption: str) -> None:
-    st.pyplot(fig, width="stretch")
+# Show a chart (PNG bytes) followed by a caption that interprets it.
+def figure(image: bytes, caption: str) -> None:
+    st.image(image, width="stretch")
     st.caption(caption)
+
+
+# Static table with decimals rounded to one place (prints in full, unlike st.dataframe).
+def static_table(df: pd.DataFrame):
+    return df.style.format(precision=1)
 
 
 # Format a p-value for display.
@@ -258,8 +301,8 @@ figure(
 )
 st.markdown("**Group-by: attribution share by year and tier**")
 g1, g2 = st.columns(2)
-g1.dataframe(stats.attribution_share(cuts, "year"))
-g2.dataframe(stats.attribution_share(cuts, "Evidence tier"))
+g1.table(static_table(stats.attribution_share(cuts, "year")))
+g2.table(static_table(stats.attribution_share(cuts, "Evidence tier")))
 
 st.subheader("Sector")
 figure(
@@ -291,12 +334,12 @@ figure(
     "Figure 8. The two groups have almost identical size distributions: similar medians, quartiles and "
     "spread. Who attributed the cut to AI does not depend on how big it was (Test 3).",
 )
-st.markdown("**Descriptive statistics: layoff size by group**")
-d1, d2 = st.columns(2)
-d1.dataframe(stats.size_summary(cuts.assign(group=cuts[LABEL].map(eda.LABEL_NAMES)), "group"))
-d2.dataframe(stats.size_summary(cuts, "year"))
+st.markdown("**Descriptive statistics: layoff size by attribution**")
+st.table(static_table(stats.size_summary(cuts.assign(group=cuts[LABEL].map(eda.LABEL_NAMES)), "group")))
+st.markdown("**Descriptive statistics: layoff size by year**")
+st.table(static_table(stats.size_summary(cuts, "year")))
 st.markdown("**Descriptive statistics: layoff size by sector**")
-st.dataframe(stats.size_summary(cuts, "sector_group").sort_values("cuts", ascending=False))
+st.table(static_table(stats.size_summary(cuts, "sector_group").sort_values("cuts", ascending=False)))
 
 figure(
     chart("size_pct"),
@@ -362,9 +405,11 @@ for i, t in enumerate(get_tests(), start=1):
         tc2.markdown(f"Expected counts under H₀ (minimum {t['min_expected']:.1f})")
         tc2.dataframe(t["expected"])
     if "original_table" in t:
-        st.markdown("Before merging: all four years (2023 'blamed' expected count is 3.2)")
+        st.markdown("**Before merging: all four years**")
         oc1, oc2 = st.columns(2)
+        oc1.markdown("Observed counts")
         oc1.dataframe(t["original_table"])
+        oc2.markdown(f"Expected counts under H₀ (minimum {t['original_expected'].min().min():.1f})")
         oc2.dataframe(t["original_expected"])
     if "medians" in t:
         st.markdown(f"Medians: {', '.join(f'{k} {v:,.0f} roles (n={t['n'][k]})' for k, v in t['medians'].items())}")
@@ -420,7 +465,7 @@ metric_choice = st.selectbox(
     format_func=lambda k: models.METRIC_NAMES[k],
 )
 figure(
-    models.results_chart(results, metric_choice),
+    png(models.results_chart(results, metric_choice)),
     "Figure 10. Cross-validated performance by model and feature set. Structured features alone beat the "
     "majority-class baseline clearly (ROC-AUC about 0.72 vs 0.50). Adding evidence tier gives the largest "
     "jump; adding claim text adds little on top. The two models perform about the same.",
@@ -430,8 +475,9 @@ st.dataframe(models.results_table(results), hide_index=True, width="stretch")
 
 st.subheader("ROC curves and confusion matrices")
 fs_choice = st.radio("Feature set", list(models.FEATURE_SETS), horizontal=True)
-st.pyplot(models.roc_chart(oof, fs_choice), width="content")
-st.pyplot(models.confusion_chart(oof, fs_choice), width="stretch")
+# Fixed width keeps the square ROC chart from filling a whole printed page.
+st.image(png(models.roc_chart(oof, fs_choice)), width=560)
+st.image(png(models.confusion_chart(oof, fs_choice)), width="stretch")
 st.caption(
     "Figure 11. Out-of-fold ROC curves and confusion matrices (threshold 0.5) for the selected feature set. On "
     "Structured features, logistic regression catches more blamed cuts (higher recall) while the random forest "
@@ -441,8 +487,8 @@ st.caption(
 st.subheader("What the models learned")
 coefs = get_coefficients("Structured")
 imp = get_importance()
-st.pyplot(models.coefficient_chart(coefs), width="stretch")
-st.pyplot(models.importance_chart(imp), width="stretch")
+st.image(png(models.coefficient_chart(coefs)), width="stretch")
+st.image(png(models.importance_chart(imp)), width="stretch")
 st.caption(
     "Figure 12. Top: logistic regression coefficients (Structured). Each category is compared with the others "
     "in its group, so 'Execution: fully carried out' in orange means less likely to be employer-attributed than "
